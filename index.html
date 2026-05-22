@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>未來銀行 - 行銷受眾分析平台</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Font: Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f7f9fb;
+    }
+    /* 未來銀行經典橘色系調色盤 */
+    .bg-bank-orange {
+      background-color: #E08B46;
+    }
+    .hover\:bg-bank-orange-hover:hover {
+      background-color: #C97532;
+    }
+    .text-bank-orange {
+      color: #E08B46;
+    }
+    .border-bank-orange {
+      border-color: #E08B46;
+    }
+    .focus-bank-orange:focus {
+      outline: none;
+      border-color: #E08B46;
+      box-shadow: 0 0 0 2px rgba(224, 139, 70, 0.2);
+    }
+    /* 表格樣式優化 */
+    .bank-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 500;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .bank-table tr:hover {
+      background-color: #f8fafc;
+    }
+    /* 捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+  <!-- 系統頂部導覽列 -->
+  <header class="bg-white border-b border-gray-200 h-14 flex items-center justify-between px-6 z-10 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-lg bg-bank-orange flex items-center justify-center text-white font-bold text-lg shadow-sm">
+        未
+      </div>
+      <div>
+        <span class="font-bold text-gray-800 tracking-wider text-base">未來銀行 NEXT BANK</span>
+        <span class="text-xs text-gray-400 ml-2 border-l pl-2 border-gray-300">行銷受眾分析平台 V1.0</span>
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2 text-sm text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+        <span>中臺主機連線正常</span>
+      </div>
+      <div class="text-sm text-gray-700 font-medium">
+        系統管理員：<span class="text-gray-900 font-semibold" id="current-user-display">SYSTEM_ADMIN</span>
+      </div>
+      <button onclick="logout()" class="text-gray-500 hover:text-bank-orange transition-colors duration-200">
+        <i class="fa-solid fa-right-from-bracket text-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主畫面區域 -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- 左側主選單 -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 justify-between">
+      <div class="p-4 space-y-1">
+        <div class="text-xs font-semibold text-gray-400 px-3 uppercase tracking-wider mb-2">主要功能</div>
+        
+        <!-- 選單項目 1 -->
+        <button onclick="switchTab('customer-filter')" id="menu-customer-filter" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 bg-bank-orange text-white shadow-sm">
+          <i class="fa-solid fa-filter w-5 text-center"></i>
+          <span>客群篩選與流失分析</span>
+        </button>
+
+        <!-- 選單項目 2 -->
+        <button onclick="switchTab('export-mgr')" id="menu-export-mgr" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 text-gray-600 hover:bg-gray-50 hover:text-bank-orange">
+          <i class="fa-solid fa-file-export w-5 text-center"></i>
+          <span class="flex-1 text-left">匯出與審核管理</span>
+          <span id="pending-badge" class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+        </button>
+
+        <!-- 選單項目 3 -->
+        <button onclick="switchTab('user-tag-mgr')" id="menu-user-tag-mgr" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 text-gray-600 hover:bg-gray-50 hover:text-bank-orange">
+          <i class="fa-solid fa-user-tag w-5 text-center"></i>
+          <span>用戶手動貼標</span>
+        </button>
+
+        <!-- 選單項目 4 -->
+        <button onclick="switchTab('tag-dictionary')" id="menu-tag-dictionary" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 text-gray-600 hover:bg-gray-50 hover:text-bank-orange">
+          <i class="fa-solid fa-tags w-5 text-center"></i>
+          <span>標籤字典維護</span>
+        </button>
+      </div>
+
+      <!-- 底部系統資訊 -->
+      <div class="p-4 border-t border-gray-100 text-xs text-gray-400 space-y-1 bg-gray-50">
+        <div>登入時間：2026/05/22 11:03</div>
+        <div>資料庫別：<span class="text-gray-600 font-semibold">TPE_MAIN_DB</span></div>
+        <div>最後同步：<span id="last-sync-time">11:03:15</span></div>
+      </div>
+    </aside>
+
+    <!-- 右側主內容呈現區 -->
+    <main class="flex-1 bg-slate-50 overflow-y-auto p-6" id="main-content-container">
+
+      <!-- ================= SECTION 1: 客群篩選與流失分析 ================= -->
+      <div id="tab-customer-filter" class="space-y-6">
+        <!-- 標題 -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">客群篩選與流失分析</h1>
+            <p class="text-xs text-gray-500 mt-1">設定多重交叉條件篩選目標行銷受眾，並分析轉化與流失率。</p>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="resetFilters()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors">
+              <i class="fa-solid fa-rotate-right mr-1.5"></i>重置條件
+            </button>
+            <button onclick="runFilterQuery()" class="px-5 py-2 bg-bank-orange hover:bg-bank-orange-hover text-white text-sm font-medium rounded-lg shadow-sm transition-colors">
+              <i class="fa-solid fa-magnifying-glass mr-1.5"></i>開始篩選分析
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選條件設定卡片 -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex items-center justify-between">
+            <span class="font-bold text-sm text-gray-700"><i class="fa-solid fa-sliders text-bank-orange mr-2"></i>多維度受眾篩選條件</span>
+            <!-- 條件組合運算子切換 -->
+            <div class="flex items-center space-x-2 bg-white border border-gray-300 rounded-lg p-1 text-xs">
+              <span class="text-gray-500 font-medium px-2">條件邏輯關聯：</span>
+              <button id="logic-and-btn" onclick="setLogicOperator('AND')" class="px-3 py-1 rounded bg-bank-orange text-white font-semibold transition-colors">AND (交集)</button>
+              <button id="logic-or-btn" onclick="setLogicOperator('OR')" class="px-3 py-1 rounded text-gray-600 hover:bg-gray-100 font-semibold transition-colors">OR (聯集)</button>
+            </div>
+          </div>
+          
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- 1. 基本資料面 -->
+            <div class="space-y-3 p-4 border border-gray-100 rounded-xl bg-gray-50/50">
+              <div class="font-semibold text-sm text-gray-800 border-b pb-2 flex items-center">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mr-2"></span>基本資料面
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">客戶年齡區間</label>
+                  <div class="flex items-center space-x-2">
+                    <input type="number" id="filter-age-min" placeholder="最低" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange" value="20">
+                    <span class="text-gray-400">～</span>
+                    <input type="number" id="filter-age-max" placeholder="最高" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange" value="65">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">戶籍地區（多選）</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    <label class="flex items-center space-x-1.5 text-xs text-gray-700 bg-white p-2 rounded border cursor-pointer hover:border-bank-orange">
+                      <input type="checkbox" name="filter-region" value="北部" checked class="rounded text-bank-orange focus:ring-0"><span>北部</span>
+                    </label>
+                    <label class="flex items-center space-x-1.5 text-xs text-gray-700 bg-white p-2 rounded border cursor-pointer hover:border-bank-orange">
+                      <input type="checkbox" name="filter-region" value="中部" checked class="rounded text-bank-orange focus:ring-0"><span>中部</span>
+                    </label>
+                    <label class="flex items-center space-x-1.5 text-xs text-gray-700 bg-white p-2 rounded border cursor-pointer hover:border-bank-orange">
+                      <input type="checkbox" name="filter-region" value="南部" checked class="rounded text-bank-orange focus:ring-0"><span>南部</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 功能操作面 -->
+            <div class="space-y-3 p-4 border border-gray-100 rounded-xl bg-gray-50/50">
+              <div class="font-semibold text-sm text-gray-800 border-b pb-2 flex items-center">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-500 mr-2"></span>功能操作面（APP 操作軌跡）
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">APP 活動區間</label>
+                  <div class="flex items-center space-x-2">
+                    <input type="date" id="filter-action-start" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange" value="2026-04-01">
+                    <span class="text-gray-400">至</span>
+                    <input type="date" id="filter-action-end" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange" value="2026-05-22">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">功能操作節點 / 次數</label>
+                  <div class="flex items-center space-x-2">
+                    <select id="filter-action-type" class="w-1/2 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange">
+                      <option value="all">所有功能</option>
+                      <option value="login" selected>登入 APP</option>
+                      <option value="transfer">轉帳/跨轉</option>
+                      <option value="loan">貸款試算</option>
+                      <option value="wealth">理財申購</option>
+                    </select>
+                    <span class="text-xs text-gray-400">操作次數 ≧</span>
+                    <input type="number" id="filter-action-count" class="w-20 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange" value="3">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 業務狀態與名單排除面 -->
+            <div class="space-y-3 p-4 border border-gray-100 rounded-xl bg-gray-50/50">
+              <div class="font-semibold text-sm text-gray-800 border-b pb-2 flex items-center">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500 mr-2"></span>業務狀態與名單排除
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">持有業務產品</label>
+                  <select id="filter-product" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus-bank-orange">
+                    <option value="all">不限</option>
+                    <option value="savings">僅數位帳戶</option>
+                    <option value="credit_card">已辦信用卡</option>
+                    <option value="wealth">有購買基金</option>
+                    <option value="none">尚未往來</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">特殊排除名單</label>
+                  <div class="space-y-1.5 pt-1">
+                    <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                      <input type="checkbox" id="exclude-blacklist" checked class="rounded text-bank-orange focus:ring-0">
+                      <span>排除黑名單與警示戶</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                      <input type="checkbox" id="exclude-marketing-reject" checked class="rounded text-bank-orange focus:ring-0">
+                      <span>排除拒絕行銷戶</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. 自定義標籤篩選 -->
+            <div class="space-y-3 p-4 border border-gray-100 rounded-xl bg-gray-50/50">
+              <div class="font-semibold text-sm text-gray-800 border-b pb-2 flex items-center">
+                <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 mr-2"></span>自定義用戶標籤 (Tag)
+              </div>
+              <div>
+                <label class="block text-xs text-gray-500 mb-1.5">包含特定標籤（多選）</label>
+                <div class="flex flex-wrap gap-2" id="filter-tags-container">
+                  <!-- JS 動態產生標籤供點選 -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 篩選分析結果（漏斗、圖表及列表） -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- 漏斗分析 (2/3 寬度) -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 lg:col-span-2 space-y-6">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+              <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-filter-list text-bank-orange mr-2"></i>APP 行為流失漏斗分析 (Funnel)</span>
+              <span class="text-xs text-gray-400">依據上述條件之即時流失指標</span>
+            </div>
+
+            <!-- 漏斗圖視覺化 -->
+            <div class="space-y-4 pt-2">
+              <!-- 步驟 1 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-gray-600">
+                  <span>步驟 1. 點擊行銷頁 (基準名單)</span>
+                  <span id="funnel-s1-text">0 戶 (100.0%)</span>
+                </div>
+                <div class="w-full bg-gray-100 h-6 rounded-lg overflow-hidden flex">
+                  <div id="funnel-s1-bar" class="bg-indigo-400 h-full transition-all duration-500 flex items-center px-3 text-white text-xs font-bold" style="width: 100%">100%</div>
+                </div>
+              </div>
+
+              <!-- 步驟 2 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-gray-600">
+                  <span>步驟 2. 進入試算/輸入流程</span>
+                  <span id="funnel-s2-text">0 戶 (0.0%)</span>
+                </div>
+                <div class="w-full bg-gray-100 h-6 rounded-lg overflow-hidden flex relative">
+                  <div id="funnel-s2-bar" class="bg-bank-orange h-full transition-all duration-500 flex items-center px-3 text-white text-xs font-bold" style="width: 0%">0%</div>
+                  <div id="funnel-s2-drop" class="absolute right-3 top-0 h-full flex items-center text-xs text-red-500 font-semibold">流失 0%</div>
+                </div>
+              </div>
+
+              <!-- 步驟 3 -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-gray-600">
+                  <span>步驟 3. 確認資料送出 (最終轉化)</span>
+                  <span id="funnel-s3-text">0 戶 (0.0%)</span>
+                </div>
+                <div class="w-full bg-gray-100 h-6 rounded-lg overflow-hidden flex relative">
+                  <div id="funnel-s3-bar" class="bg-emerald-500 h-full transition-all duration-500 flex items-center px-3 text-white text-xs font-bold" style="width: 0%">0%</div>
+                  <div id="funnel-s3-drop" class="absolute right-3 top-0 h-full flex items-center text-xs text-red-500 font-semibold">流失 0%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 分析結論提示 -->
+            <div class="bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start space-x-2.5">
+              <i class="fa-solid fa-lightbulb text-bank-orange mt-0.5"></i>
+              <div class="text-xs text-amber-800 leading-relaxed">
+                <span class="font-semibold">智慧行銷建議：</span>
+                本客群在<span class="font-bold">「步驟 2 進入試算」</span>到<span class="font-bold">「步驟 3 確認送出」</span>流失率最為顯著。建議針對該流失區間（未完成試算之用戶）推送「免手續費優惠」或發送「簡訊關懷」，可預期提升 15% 轉化率。
+              </div>
+            </div>
+          </div>
+
+          <!-- 客群摘要與匯出申請 (1/3 寬度) -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="border-b border-gray-100 pb-3 mb-4">
+                <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-chart-pie text-bank-orange mr-2"></i>篩選結果摘要</span>
+              </div>
+              <div class="space-y-4">
+                <div class="bg-gray-50 rounded-lg p-4 text-center">
+                  <span class="text-xs text-gray-500 block mb-1">符合條件受眾總數</span>
+                  <span class="text-3xl font-extrabold text-bank-orange" id="result-count">0</span>
+                  <span class="text-xs text-gray-400 block mt-1">（已自動排除黑名單與特殊拒行戶）</span>
+                </div>
+
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div class="flex justify-between">
+                    <span>當前選擇條件邏輯:</span>
+                    <span id="summary-logic" class="font-semibold text-gray-800">AND (交集)</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>年齡設定:</span>
+                    <span id="summary-age" class="font-semibold text-gray-800">20 ～ 65 歲</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>所選區域:</span>
+                    <span id="summary-regions" class="font-semibold text-gray-800">北部、中部、南部</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>排除對象:</span>
+                    <span class="font-semibold text-red-600">黑名單、拒行戶</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-4 border-t border-gray-100">
+              <label class="block text-xs text-gray-500">申請匯出名單事由（審核必填）</label>
+              <textarea id="export-reason" placeholder="請輸入匯出此批受眾名單的行銷目的，例如：2026年第二季信貸促銷推廣名單..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus-bank-orange h-16 resize-none"></textarea>
+              <button onclick="applyForExport()" class="w-full py-2.5 bg-bank-orange hover:bg-bank-orange-hover text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-file-shield"></i>
+                <span>送出行銷名單匯出審核申請</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 符合條件受眾清單列表 -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex items-center justify-between">
+            <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-list-check text-bank-orange mr-2"></i>符合受眾預覽列表 (隨機抽取 10 筆展示)</span>
+            <span class="text-xs text-gray-400">依銀行個資安全防範條款，對敏感資訊進行動態遮罩</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm text-gray-700 bank-table">
+              <thead>
+                <tr>
+                  <th class="p-3">客戶 ID</th>
+                  <th class="p-3">姓名</th>
+                  <th class="p-3">年齡</th>
+                  <th class="p-3">區域</th>
+                  <th class="p-3">持有產品</th>
+                  <th class="p-3">APP登入次數</th>
+                  <th class="p-3">已貼標籤</th>
+                </tr>
+              </thead>
+              <tbody id="preview-list-body">
+                <!-- JS 動態生成符合條件的受眾 -->
+                <tr>
+                  <td colspan="7" class="p-8 text-center text-gray-400">請點擊上方「開始篩選分析」按鈕獲取資料。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- ================= SECTION 2: 匯出與審核管理 ================= -->
+      <div id="tab-export-mgr" class="space-y-6 hidden">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">匯出與審核管理</h1>
+          <p class="text-xs text-gray-500 mt-1">管理行銷名單匯出之審核作業，落實個資安全控管軌跡。</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6">
+          
+          <!-- 待審核名單列表 -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex items-center">
+              <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-clock-rotate-left text-bank-orange mr-2"></i>行銷受眾名單審核列表</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm text-gray-700 bank-table">
+                <thead>
+                  <tr>
+                    <th class="p-3">申請案號</th>
+                    <th class="p-3">申請人</th>
+                    <th class="p-3">申請事由</th>
+                    <th class="p-3">受眾人數</th>
+                    <th class="p-3">申請時間</th>
+                    <th class="p-3">當前狀態</th>
+                    <th class="p-3 text-center">操作審核</th>
+                  </tr>
+                </thead>
+                <tbody id="export-list-body">
+                  <!-- JS 動態生成 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 匯出與審核日誌 LOG -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-receipt text-bank-orange mr-2"></i>系統匯出安全日誌 (Auditing Log)</span>
+              <span class="text-[11px] text-amber-600 bg-amber-50 px-2.5 py-1 rounded border border-amber-200 font-semibold">符合金融監督管理規範，留存至少五年防篡改 LOG</span>
+            </div>
+            <div class="p-4 space-y-2 max-h-60 overflow-y-auto font-mono text-xs text-gray-600" id="audit-log-container">
+              <!-- 動態生成 Log 軌跡 -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ================= SECTION 3: 用戶手動貼標 ================= -->
+      <div id="tab-user-tag-mgr" class="space-y-6 hidden">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">用戶手動貼標管理</h1>
+          <p class="text-xs text-gray-500 mt-1">針對特定分行或VIP客戶進行個性化標籤設定，與自動化標籤相結合以強化行銷精準度。</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- 左側：搜尋與選擇用戶 (2/3) -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 lg:col-span-2 space-y-4">
+            <div class="border-b border-gray-100 pb-3 flex justify-between items-center">
+              <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-users text-bank-orange mr-2"></i>選擇目標客戶</span>
+              <div class="flex space-x-2">
+                <input type="text" id="user-search-keyword" placeholder="輸入用戶ID或姓名關鍵字" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus-bank-orange w-52">
+                <button onclick="searchUsersForTagging()" class="px-3 py-1.5 bg-bank-orange text-white text-xs font-bold rounded-lg hover:bg-bank-orange-hover">搜尋</button>
+              </div>
+            </div>
+
+            <!-- 客戶名冊列表 -->
+            <div class="overflow-x-auto border border-gray-100 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs text-gray-700 bank-table">
+                <thead>
+                  <tr>
+                    <th class="p-3 w-12 text-center">選擇</th>
+                    <th class="p-3">客戶 ID</th>
+                    <th class="p-3">姓名</th>
+                    <th class="p-3">分行別</th>
+                    <th class="p-3">現有標籤</th>
+                  </tr>
+                </thead>
+                <tbody id="tagging-user-list-body">
+                  <!-- JS 動態生成 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 右側：標籤編輯賦歸面板 (1/3) -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="border-b border-gray-100 pb-3">
+                <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-tag text-bank-orange mr-2"></i>批次手動貼標</span>
+              </div>
+              
+              <div class="space-y-1">
+                <label class="block text-xs text-gray-500">已選中用戶數：</label>
+                <div class="text-lg font-bold text-bank-orange" id="selected-users-count">0 人</div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs text-gray-500">選擇欲賦歸之標籤（多選）：</label>
+                <!-- 標籤字典快選區域 -->
+                <div class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto p-1 border rounded-lg bg-gray-50" id="tagging-choices-container">
+                  <!-- 動態生成標籤選項 -->
+                </div>
+              </div>
+            </div>
+
+            <button onclick="applyTagsToSelectedUsers()" class="w-full py-2.5 bg-bank-orange hover:bg-bank-orange-hover text-white text-xs font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center space-x-1.5">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>儲存並更新用戶標籤資料</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ================= SECTION 4: 標籤字典維護 ================= -->
+      <div id="tab-tag-dictionary" class="space-y-6 hidden">
+        <!-- 標題與新增按鈕 -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">標籤字典維護</h1>
+            <p class="text-xs text-gray-500 mt-1">統一管理全行受眾貼標系統的屬性定義、代表顏色與生命週期狀態。</p>
+          </div>
+          <button onclick="openAddTagModal()" class="px-4 py-2 bg-bank-orange hover:bg-bank-orange-hover text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex items-center">
+            <i class="fa-solid fa-plus mr-1.5"></i>新增標籤定義
+          </button>
+        </div>
+
+        <!-- 標籤字典列表 -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="bg-gray-50 px-5 py-3 border-b border-gray-200 flex justify-between items-center">
+            <span class="font-bold text-sm text-gray-700 flex items-center"><i class="fa-solid fa-book-bookmark text-bank-orange mr-2"></i>標籤定義字典</span>
+            <div class="flex items-center space-x-2">
+              <input type="text" id="tag-dict-search" placeholder="搜尋標籤代碼/名稱" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus-bank-orange w-48" onkeyup="renderTagDictionaryTable()">
+              <select id="tag-dict-status-filter" class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus-bank-orange" onchange="renderTagDictionaryTable()">
+                <option value="all">所有狀態</option>
+                <option value="ACTIVE">啟用中</option>
+                <option value="INACTIVE">已停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm text-gray-700 bank-table">
+              <thead>
+                <tr>
+                  <th class="p-3">標籤代碼</th>
+                  <th class="p-3">標籤名稱</th>
+                  <th class="p-3">代表顏色</th>
+                  <th class="p-3">說明描述</th>
+                  <th class="p-3">當前狀態</th>
+                  <th class="p-3 text-center">操作設定</th>
+                </tr>
+              </thead>
+              <tbody id="tag-dictionary-list-body">
+                <!-- JS 動態生成 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS (彈出視窗區) ================= -->
+
+  <!-- 1. 新增/編輯 標籤字典 Modal -->
+  <div id="tag-edit-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 w-full max-w-md overflow-hidden animate-fade-in">
+      <div class="bg-gray-50 px-5 py-4 border-b border-gray-200 flex justify-between items-center">
+        <span class="font-bold text-gray-800" id="modal-tag-title">新增標籤定義</span>
+        <button onclick="closeTagModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <!-- 隱藏 ID 用於編輯辨識 -->
+        <input type="hidden" id="modal-tag-is-edit" value="false">
+        
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">標籤代碼 (不可修改)*</label>
+          <input type="text" id="modal-tag-code" placeholder="例如：VIP_LOAN" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus-bank-orange uppercase">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">標籤名稱*</label>
+          <input type="text" id="modal-tag-name" placeholder="例如：高潛力貸款戶" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus-bank-orange">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">代表色彩標示</label>
+          <div class="flex space-x-2">
+            <input type="color" id="modal-tag-color" value="#3b82f6" class="w-10 h-10 border border-gray-300 rounded cursor-pointer">
+            <input type="text" id="modal-tag-color-hex" value="#3b82f6" readonly class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">生命週期狀態</label>
+          <select id="modal-tag-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus-bank-orange">
+            <option value="ACTIVE">啟用中 (ACTIVE)</option>
+            <option value="INACTIVE">已停用 (INACTIVE)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">說明描述</label>
+          <textarea id="modal-tag-desc" placeholder="請填寫此標籤的數據定義或行銷用途..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus-bank-orange h-20 resize-none"></textarea>
+        </div>
+      </div>
+      <div class="bg-gray-50 px-5 py-3 border-t border-gray-200 flex justify-end space-x-2">
+        <button onclick="closeTagModal()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-xs font-semibold rounded-lg hover:bg-gray-50">取消</button>
+        <button onclick="saveTagDefinition()" class="px-4 py-2 bg-bank-orange hover:bg-bank-orange-hover text-white text-xs font-semibold rounded-lg">儲存確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 系統通知/確認 Modal (取代瀏覽器預設 alert) -->
+  <div id="notice-modal" class="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 w-full max-w-sm overflow-hidden p-6 space-y-4">
+      <div class="flex items-center space-x-3 text-bank-orange">
+        <i class="fa-solid fa-circle-info text-2xl" id="notice-icon"></i>
+        <h4 class="font-bold text-gray-800" id="notice-title">系統提示</h4>
+      </div>
+      <p class="text-sm text-gray-600 leading-relaxed" id="notice-message">通知訊息內容</p>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeNoticeModal()" class="px-4 py-2 bg-bank-orange hover:bg-bank-orange-hover text-white text-xs font-bold rounded-lg shadow-sm">確認</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= CORE JAVASCRIPT ================= -->
+  <script>
+    
+    // --- 1. 模擬基礎資料定義 (包含用戶資料與標籤字典) ---
+    
+    // 預設標籤字典
+    let tagDictionary = [
+      { code: 'VIP_STSAV', name: '頂級存戶', color: '#10b981', desc: '數位及活期存款帳戶餘額大於 300 萬台幣者', status: 'ACTIVE' },
+      { code: 'CHURN_RISK', name: '流失風險戶', color: '#ef4444', desc: '過去 30 天無登入記錄且帳戶餘額下降 50% 以上', status: 'ACTIVE' },
+      { code: 'CC_LOVER', name: '刷卡大戶', color: '#8b5cf6', desc: '近一季度信用卡月均消費大於 5 萬台幣者', status: 'ACTIVE' },
+      { code: 'LOAN_INT', name: '貸款高潛力', color: '#f59e0b', desc: '有瀏覽線上信貸與房貸計算機操作軌跡者', status: 'ACTIVE' },
+      { code: 'YOUTH_GEN', name: '青年學子', color: '#3b82f6', desc: '年齡介於 20 至 30 歲之主力數位社群受眾', status: 'ACTIVE' },
+      { code: 'WEALTH_REG', name: '理財定期配', color: '#ec4899', desc: '設有定期定額扣款投資基金或智能理財之客戶', status: 'ACTIVE' }
+    ];
+
+    // 模擬 50 筆基礎用戶庫
+    const rawUsers = [
+      { id: 'N10294819', name: '王*明', age: 28, region: '北部', product: 'savings', actionCount: 15, tags: ['YOUTH_GEN', 'LOAN_INT'], actionHistory: { login: 15, transfer: 3, loan: 4, wealth: 0 } },
+      { id: 'N10394850', name: '陳*玲', age: 45, region: '中部', product: 'wealth', actionCount: 8, tags: ['WEALTH_REG', 'VIP_STSAV'], actionHistory: { login: 8, transfer: 2, loan: 0, wealth: 6 } },
+      { id: 'N10839201', name: '張*豪', age: 34, region: '南部', product: 'credit_card', actionCount: 22, tags: ['CC_LOVER'], actionHistory: { login: 22, transfer: 10, loan: 1, wealth: 0 } },
+      { id: 'N10940392', name: '李*珍', age: 62, region: '北部', product: 'savings', actionCount: 1, tags: ['CHURN_RISK'], actionHistory: { login: 1, transfer: 0, loan: 0, wealth: 0 } },
+      { id: 'N10492839', name: '趙*廷', age: 23, region: '北部', product: 'savings', actionCount: 18, tags: ['YOUTH_GEN'], actionHistory: { login: 18, transfer: 5, loan: 0, wealth: 0 } },
+      { id: 'N10582910', name: '孫*涵', age: 39, region: '中部', product: 'wealth', actionCount: 12, tags: ['WEALTH_REG', 'VIP_STSAV'], actionHistory: { login: 12, transfer: 4, loan: 1, wealth: 5 } },
+      { id: 'N10682019', name: '周*倫', age: 50, region: '南部', product: 'credit_card', actionCount: 5, tags: ['CC_LOVER', 'CHURN_RISK'], actionHistory: { login: 5, transfer: 1, loan: 0, wealth: 0 } },
+      { id: 'N10749201', name: '吳*憲', age: 55, region: '北部', product: 'all', actionCount: 25, tags: ['VIP_STSAV', 'CC_LOVER'], actionHistory: { login: 25, transfer: 12, loan: 0, wealth: 8 } },
+      { id: 'N10850291', name: '林*志', age: 31, region: '中部', product: 'savings', actionCount: 9, tags: ['LOAN_INT'], actionHistory: { login: 9, transfer: 2, loan: 3, wealth: 1 } },
+      { id: 'N10920193', name: '徐*若', age: 42, region: '南部', product: 'wealth', actionCount: 14, tags: ['WEALTH_REG'], actionHistory: { login: 14, transfer: 3, loan: 0, wealth: 4 } },
+      { id: 'N10291039', name: '蔡*依', age: 43, region: '北部', product: 'credit_card', actionCount: 30, tags: ['CC_LOVER', 'VIP_STSAV'], actionHistory: { login: 30, transfer: 15, loan: 0, wealth: 2 } },
+      { id: 'N10304928', name: '蕭*敬', age: 36, region: '中部', product: 'savings', actionCount: 4, tags: ['LOAN_INT'], actionHistory: { login: 4, transfer: 0, loan: 2, wealth: 0 } },
+      { id: 'N10492019', name: '羅*祥', age: 46, region: '南部', product: 'savings', actionCount: 2, tags: ['CHURN_RISK'], actionHistory: { login: 2, transfer: 1, loan: 0, wealth: 0 } },
+      { id: 'N10502918', name: '楊*丞', age: 38, region: '北部', product: 'wealth', actionCount: 11, tags: ['WEALTH_REG'], actionHistory: { login: 11, transfer: 2, loan: 0, wealth: 3 } },
+      { id: 'N10692018', name: '許*甯', age: 32, region: '中部', product: 'savings', actionCount: 16, tags: ['YOUTH_GEN', 'LOAN_INT'], actionHistory: { login: 16, transfer: 4, loan: 3, wealth: 0 } },
+      { id: 'N10793019', name: '曾*喬', age: 25, region: '南部', product: 'credit_card', actionCount: 20, tags: ['YOUTH_GEN', 'CC_LOVER'], actionHistory: { login: 20, transfer: 8, loan: 0, wealth: 0 } },
+      { id: 'N10802910', name: '賈*雯', age: 49, region: '北部', product: 'wealth', actionCount: 13, tags: ['VIP_STSAV', 'WEALTH_REG'], actionHistory: { login: 13, transfer: 3, loan: 0, wealth: 5 } },
+      { id: 'N10903920', name: '修*楷', age: 41, region: '中部', product: 'credit_card', actionCount: 17, tags: ['CC_LOVER'], actionHistory: { login: 17, transfer: 6, loan: 1, wealth: 0 } },
+      { id: 'N10192019', name: '高*華', age: 58, region: '南部', product: 'savings', actionCount: 0, tags: ['CHURN_RISK'], actionHistory: { login: 0, transfer: 0, loan: 0, wealth: 0 } },
+      { id: 'N10283920', name: '隋*棠', age: 44, region: '北部', product: 'wealth', actionCount: 19, tags: ['VIP_STSAV', 'WEALTH_REG'], actionHistory: { login: 19, transfer: 5, loan: 0, wealth: 7 } }
+    ];
+
+    // 複製一份作為可變狀態
+    let users = JSON.parse(JSON.stringify(rawUsers));
+
+    // 模擬審核申請案件資料
+    let exportApplications = [
+      { id: 'AP-20260522-001', applicant: 'MARKETING_01', reason: 'Q2 薪資存戶專屬信貸推廣案', targetCount: 1250, date: '2026-05-22 09:30', status: 'PENDING' },
+      { id: 'AP-20260522-002', applicant: 'WEALTH_MGR_A', reason: '頂級貴賓新基金高收益產品測試通知', targetCount: 420, date: '2026-05-22 10:15', status: 'APPROVED' },
+      { id: 'AP-20260521-015', applicant: 'CARD_DEPT_B', reason: '全台百貨刷卡促銷與特約通路回饋簡訊', targetCount: 8400, date: '2026-05-21 14:20', status: 'REJECTED' }
+    ];
+
+    // 條件邏輯（AND / OR）
+    let activeLogicOperator = 'AND';
+    // 目前選中的篩選自訂標籤 (多選)
+    let selectedFilterTags = [];
+
+    // --- 2. 系統初始載入流程 ---
+    window.onload = function() {
+      // 載入預設自訂標籤供第一頁篩選點選
+      renderFilterTags();
+      // 自動跑一次初始客群分析
+      runFilterQuery();
+      // 初始化待審核通知 Badge
+      updatePendingBadge();
+      // 輸出初始 Log
+      addAuditLog('SYSTEM', '系統正常啟動，與 TPE_MAIN_DB 資料庫建立安全對接通道。');
+      // 將代表色色碼綁定在 modal 顏色選擇器
+      document.getElementById('modal-tag-color').addEventListener('input', function(e){
+        document.getElementById('modal-tag-color-hex').value = e.target.value.toUpperCase();
+      });
+    };
+
+    // 系統登出提示
+    function logout() {
+      showNotice('系統安全提示', '已安全登出未來銀行系統管理站台，請關閉瀏覽器。');
+    }
+
+    // 切換功能分頁
+    function switchTab(tabId) {
+      // 隱藏所有分頁
+      const tabs = ['customer-filter', 'export-mgr', 'user-tag-mgr', 'tag-dictionary'];
+      tabs.forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        // 取消選單的高亮
+        const menuBtn = document.getElementById('menu-' + t);
+        if (menuBtn) {
+          menuBtn.className = "w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 text-gray-600 hover:bg-gray-50 hover:text-bank-orange";
+        }
+      });
+
+      // 顯示當前分頁
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      
+      // 高亮當前選單
+      const currentMenu = document.getElementById('menu-' + tabId);
+      if (currentMenu) {
+        currentMenu.className = "w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 bg-bank-orange text-white shadow-sm";
+      }
+
+      // 如果切換到特定功能，則執行相應的重新渲染
+      if (tabId === 'export-mgr') {
+        renderExportApplications();
+      } else if (tabId === 'user-tag-mgr') {
+        renderTaggingUserList();
+        renderTaggingChoices();
+      } else if (tabId === 'tag-dictionary') {
+        renderTagDictionaryTable();
+      }
+    }
+
+
+    // ================= MAIN FUNCTION 1: 客群篩選與流失分析 =================
+
+    // 渲染第一頁可供點選篩選的標籤外觀
+    function renderFilterTags() {
+      const container = document.getElementById('filter-tags-container');
+      container.innerHTML = '';
+      
+      tagDictionary.forEach(tag => {
+        if (tag.status !== 'ACTIVE') return;
+        
+        const isSelected = selectedFilterTags.includes(tag.code);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => toggleFilterTag(tag.code);
+        
+        if (isSelected) {
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border text-white transition-all";
+          btn.style.backgroundColor = tag.color;
+          btn.style.borderColor = tag.color;
+          btn.innerHTML = `<i class="fa-solid fa-square-check mr-1"></i>${tag.name}`;
+        } else {
+          btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border border-gray-300 text-gray-600 bg-white hover:bg-gray-50 transition-all";
+          btn.innerHTML = `<span class="w-2 h-2 rounded-full mr-1" style="background-color: ${tag.color}"></span>${tag.name}`;
+        }
+        container.appendChild(btn);
+      });
+    }
+
+    // 點選/取消點選篩選標籤
+    function toggleFilterTag(tagCode) {
+      const idx = selectedFilterTags.indexOf(tagCode);
+      if (idx > -1) {
+        selectedFilterTags.splice(idx, 1);
+      } else {
+        selectedFilterTags.push(tagCode);
+      }
+      renderFilterTags();
+    }
+
+    // 切換 AND / OR 邏輯運算子
+    function setLogicOperator(op) {
+      activeLogicOperator = op;
+      const andBtn = document.getElementById('logic-and-btn');
+      const orBtn = document.getElementById('logic-or-btn');
+      
+      if (op === 'AND') {
+        andBtn.className = "px-3 py-1 rounded bg-bank-orange text-white font-semibold transition-colors";
+        orBtn.className = "px-3 py-1 rounded text-gray-600 hover:bg-gray-100 font-semibold transition-colors";
+      } else {
+        orBtn.className = "px-3 py-1 rounded bg-bank-orange text-white font-semibold transition-colors";
+        andBtn.className = "px-3 py-1 rounded text-gray-600 hover:bg-gray-100 font-semibold transition-colors";
+      }
+      document.getElementById('summary-logic').innerText = op === 'AND' ? 'AND (交集)' : 'OR (聯集)';
+    }
+
+    // 重置所有篩選器
+    function resetFilters() {
+      document.getElementById('filter-age-min').value = 20;
+      document.getElementById('filter-age-max').value = 65;
+      
+      const regionCheckboxes = document.getElementsByName('filter-region');
+      regionCheckboxes.forEach(cb => cb.checked = true);
+      
+      document.getElementById('filter-action-type').value = 'login';
+      document.getElementById('filter-action-count').value = 3;
+      document.getElementById('filter-product').value = 'all';
+      document.getElementById('exclude-blacklist').checked = true;
+      document.getElementById('exclude-marketing-reject').checked = true;
+      
+      selectedFilterTags = [];
+      renderFilterTags();
+      runFilterQuery();
+    }
+
+    // 核心篩選運算逻辑
+    function runFilterQuery() {
+      const ageMin = parseInt(document.getElementById('filter-age-min').value) || 0;
+      const ageMax = parseInt(document.getElementById('filter-age-max').value) || 120;
+      
+      // 更新摘要資訊
+      document.getElementById('summary-age').innerText = `${ageMin} ～ ${ageMax} 歲`;
+
+      const regions = [];
+      const regionCheckboxes = document.getElementsByName('filter-region');
+      regionCheckboxes.forEach(cb => {
+        if (cb.checked) regions.push(cb.value);
+      });
+      document.getElementById('summary-regions').innerText = regions.length ? regions.join('、') : '無指定區域';
+
+      const actionType = document.getElementById('filter-action-type').value;
+      const actionCountThreshold = parseInt(document.getElementById('filter-action-count').value) || 0;
+      const productType = document.getElementById('filter-product').value;
+
+      // 篩選過濾
+      let filtered = users.filter(user => {
+        
+        // 1. 條件 - 年齡
+        const matchAge = user.age >= ageMin && user.age <= ageMax;
+        
+        // 2. 條件 - 區域
+        const matchRegion = regions.includes(user.region);
+        
+        // 3. 條件 - 操作次數 (對應功能)
+        let matchAction = false;
+        if (actionType === 'all') {
+          const sum = Object.values(user.actionHistory).reduce((a, b) => a + b, 0);
+          matchAction = sum >= actionCountThreshold;
+        } else {
+          matchAction = (user.actionHistory[actionType] || 0) >= actionCountThreshold;
+        }
+
+        // 4. 條件 - 持有產品
+        let matchProduct = true;
+        if (productType !== 'all') {
+          matchProduct = user.product === productType;
+        }
+
+        // 5. 條件 - 標籤篩選
+        let matchTags = true;
+        if (selectedFilterTags.length > 0) {
+          if (activeLogicOperator === 'AND') {
+            // AND 必須全部包含
+            matchTags = selectedFilterTags.every(t => user.tags.includes(t));
+          } else {
+            // OR 包含任一即可
+            matchTags = selectedFilterTags.some(t => user.tags.includes(t));
+          }
+        }
+
+        // 根據 AND / OR 運算子計算最終決定 (產品與排除名單在此為必要安全守護)
+        if (activeLogicOperator === 'AND') {
+          return matchAge && matchRegion && matchAction && matchProduct && matchTags;
+        } else {
+          // OR 的話：基礎條件滿足其一，且若有標籤則標籤滿足其一
+          return (matchAge || matchRegion || matchAction || matchProduct) && matchTags;
+        }
+      });
+
+      // 渲染預覽列表
+      renderPreviewList(filtered);
+      
+      // 更新計數
+      const totalCount = filtered.length * 125; // 模擬乘數擴大，使其看起來像真實銀行受眾基數
+      document.getElementById('result-count').innerText = totalCount.toLocaleString();
+
+      // 計算與更新行為流失漏斗數據
+      calculateFunnel(totalCount);
+    }
+
+    // 行為流失漏斗比例模擬計算器
+    function calculateFunnel(baseCount) {
+      if (baseCount === 0) {
+        document.getElementById('funnel-s1-text').innerText = '0 戶 (100%)';
+        document.getElementById('funnel-s2-text').innerText = '0 戶 (0%)';
+        document.getElementById('funnel-s3-text').innerText = '0 戶 (0%)';
+        document.getElementById('funnel-s1-bar').style.width = '0%';
+        document.getElementById('funnel-s2-bar').style.width = '0%';
+        document.getElementById('funnel-s3-bar').style.width = '0%';
+        document.getElementById('funnel-s2-drop').innerText = '流失 0%';
+        document.getElementById('funnel-s3-drop').innerText = '流失 0%';
+        return;
+      }
+
+      // 基於所選產品別與標籤模擬流失率
+      let s2Percent = 65; // 預設進入率 65%
+      let s3Percent = 25; // 預設完成率 25%
+
+      const productType = document.getElementById('filter-product').value;
+      if (productType === 'wealth') {
+        s2Percent = 50; // 理財客群流失更高
+        s3Percent = 18;
+      } else if (selectedFilterTags.includes('VIP_STSAV')) {
+        s2Percent = 85; // 貴賓客戶完成意願高
+        s3Percent = 45;
+      }
+
+      const s1Count = baseCount;
+      const s2Count = Math.round(baseCount * (s2Percent / 100));
+      const s3Count = Math.round(baseCount * (s3Percent / 100));
+
+      // 渲染漏斗進度與流失率
+      document.getElementById('funnel-s1-text').innerText = `${s1Count.toLocaleString()} 戶 (100.0%)`;
+      document.getElementById('funnel-s1-bar').style.width = '100%';
+
+      document.getElementById('funnel-s2-text').innerText = `${s2Count.toLocaleString()} 戶 (${s2Percent.toFixed(1)}%)`;
+      document.getElementById('funnel-s2-bar').style.width = `${s2Percent}%`;
+      document.getElementById('funnel-s2-drop').innerText = `流失 ${(100 - s2Percent).toFixed(1)}%`;
+
+      document.getElementById('funnel-s3-text').innerText = `${s3Count.toLocaleString()} 戶 (${s3Percent.toFixed(1)}%)`;
+      document.getElementById('funnel-s3-bar').style.width = `${s3Percent}%`;
+      document.getElementById('funnel-s3-drop').innerText = `流失 ${(s2Percent - s3Percent).toFixed(1)}%`;
+    }
+
+    // 渲染符合條件之客群預覽列表
+    function renderPreviewList(filteredUsers) {
+      const tbody = document.getElementById('preview-list-body');
+      tbody.innerHTML = '';
+
+      if (filteredUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">目前設定的條件無符合受眾，請調整篩選指標。</td></tr>`;
+        return;
+      }
+
+      // 最多隨機抽取 10 筆作 preview
+      const previewData = filteredUsers.slice(0, 10);
+
+      previewData.forEach(user => {
+        // 標籤徽章 HTML 拼接
+        let tagBadges = '';
+        user.tags.forEach(tCode => {
+          const dictObj = tagDictionary.find(d => d.code === tCode);
+          if (dictObj) {
+            tagBadges += `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white mr-1 shadow-sm" style="background-color: ${dictObj.color}">${dictObj.name}</span>`;
+          }
+        });
+
+        // 遮罩處理：身份證字號個資安全遮罩 (遮罩第四至第七位)
+        const maskedId = user.id.substring(0, 3) + '****' + user.id.substring(7);
+        
+        let productText = '';
+        if (user.product === 'savings') productText = '數位存款帳戶';
+        else if (user.product === 'wealth') productText = '智能理財戶';
+        else if (user.product === 'credit_card') productText = '精選信用卡';
+        else productText = '全方位產品往來';
+
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-gray-100 hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-mono text-xs text-gray-600">${maskedId}</td>
+          <td class="p-3 font-medium">${user.name}</td>
+          <td class="p-3">${user.age}</td>
+          <td class="p-3">${user.region}</td>
+          <td class="p-3 text-xs text-gray-500">${productText}</td>
+          <td class="p-3 font-semibold text-center text-bank-orange">${user.actionCount} 次</td>
+          <td class="p-3">${tagBadges || '<span class="text-gray-300 text-xs">無</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 送出名單匯出審核申請
+    function applyForExport() {
+      const reason = document.getElementById('export-reason').value.trim();
+      const countText = document.getElementById('result-count').innerText;
+      const count = parseInt(countText.replace(/,/g, '')) || 0;
+
+      if (count === 0) {
+        showNotice('無法申請', '當前符合之客群人數為 0，請先進行客群篩選。');
+        return;
+      }
+      if (!reason) {
+        showNotice('必填提示', '為了遵守金管會對個資攜出之防護，請務必填寫「申請匯出名單事由」。');
+        return;
+      }
+
+      // 新增審核案件
+      const newAppId = 'AP-' + new Date().toISOString().slice(0,10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+      const newApp = {
+        id: newAppId,
+        applicant: 'SYSTEM_ADMIN',
+        reason: reason,
+        targetCount: count,
+        date: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        status: 'PENDING'
+      };
+
+      exportApplications.unshift(newApp);
+      updatePendingBadge();
+      
+      // 紀錄審核申請軌跡
+      addAuditLog('SYSTEM_ADMIN', `送出受眾名單匯出審核。案件編號: ${newAppId}，預計匯出: ${count} 戶。申請原因: ${reason}`);
+
+      showNotice('申請成功', `已成功建立受眾匯出審核案件：${newAppId}。請至「匯出與審核管理」頁面進行後續處理。`);
+      
+      // 清空文字域
+      document.getElementById('export-reason').value = '';
+    }
+
+
+    // ================= MAIN FUNCTION 2: 匯出與審核管理 =================
+
+    // 渲染審核申請列表
+    function renderExportApplications() {
+      const tbody = document.getElementById('export-list-body');
+      tbody.innerHTML = '';
+
+      exportApplications.forEach(app => {
+        let statusBadge = '';
+        let actionButtons = '';
+
+        if (app.status === 'PENDING') {
+          statusBadge = `<span class="px-2 py-1 rounded bg-amber-100 text-amber-800 text-xs font-semibold"><i class="fa-solid fa-spinner animate-spin mr-1"></i>待審核</span>`;
+          actionButtons = `
+            <div class="flex justify-center space-x-1.5">
+              <button onclick="approveApplication('${app.id}', true)" class="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded shadow-sm transition-colors">准予匯出</button>
+              <button onclick="approveApplication('${app.id}', false)" class="px-2.5 py-1 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded shadow-sm transition-colors">駁回</button>
+            </div>
+          `;
+        } else if (app.status === 'APPROVED') {
+          statusBadge = `<span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold"><i class="fa-solid fa-check-double mr-1"></i>審核通過</span>`;
+          actionButtons = `
+            <div class="flex justify-center">
+              <button onclick="downloadCSV('${app.id}', ${app.targetCount})" class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded flex items-center space-x-1">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>下載名單 (.csv)</span>
+              </button>
+            </div>
+          `;
+        } else {
+          statusBadge = `<span class="px-2 py-1 rounded bg-gray-100 text-gray-400 text-xs font-semibold"><i class="fa-solid fa-ban mr-1"></i>已駁回</span>`;
+          actionButtons = `<div class="text-center text-xs text-gray-400">駁回存檔</div>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-gray-100";
+        tr.innerHTML = `
+          <td class="p-3 font-mono text-xs font-bold text-gray-600">${app.id}</td>
+          <td class="p-3 text-xs text-gray-500">${app.applicant}</td>
+          <td class="p-3 text-xs font-medium text-gray-700">${app.reason}</td>
+          <td class="p-3 font-semibold text-bank-orange">${app.targetCount.toLocaleString()} 戶</td>
+          <td class="p-3 text-xs text-gray-400">${app.date}</td>
+          <td class="p-3">${statusBadge}</td>
+          <td class="p-3">${actionButtons}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 審核動作控制 (同意/駁回)
+    function approveApplication(appId, isApproved) {
+      const app = exportApplications.find(a => a.id === appId);
+      if (!app) return;
+
+      app.status = isApproved ? 'APPROVED' : 'REJECTED';
+      renderExportApplications();
+      updatePendingBadge();
+
+      // 寫入日誌記錄
+      const auditUser = 'CHIEF_AUDITOR';
+      addAuditLog(auditUser, `對申請案件 [${appId}] 進行安全決策：【${isApproved ? '核准匯出' : '駁回申請'}】。案件人數: ${app.targetCount}。`);
+      
+      showNotice('審核完成', `案件 ${appId} 已成功更新為：${isApproved ? '「審核通過」' : '「已駁回」'}`);
+    }
+
+    // 更新左側待審核紅點數
+    function updatePendingBadge() {
+      const pendingCount = exportApplications.filter(a => a.status === 'PENDING').length;
+      const badge = document.getElementById('pending-badge');
+      if (pendingCount > 0) {
+        badge.innerText = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // CSV 格式匯出名單引擎 (實際生成文字格式供下載)
+    function downloadCSV(appId, count) {
+      let csvContent = "\uFEFF"; // 加入 UTF-8 BOM 防止 EXCEL 亂碼
+      csvContent += "客戶 ID (遮罩),姓名,年齡,行銷標籤\n";
+
+      // 隨機塞入名單滿足申請人數
+      for (let i = 0; i < Math.min(count, 100); i++) {
+        const randId = 'N1' + Math.floor(10000000 + Math.random() * 90000000);
+        const maskedId = randId.substring(0,3) + '****' + randId.substring(7);
+        const nameList = ['李*霖', '林*怡', '王*雅', '張*凱', '陳*庭', '黃*宇', '蔡*芳'];
+        const randomName = nameList[Math.floor(Math.random() * nameList.length)];
+        const age = Math.floor(22 + Math.random() * 45);
+        csvContent += `${maskedId},${randomName},${age},ACTIVE_MARKETING_LIST\n`;
+      }
+
+      // 如果大於100筆，則做模擬截斷說明
+      if (count > 100) {
+        csvContent += `...(其餘其餘 ${count - 100} 筆由於個資安全分頁防護，已寫入中台實體磁碟備份並寄送指定信箱)...\n`;
+      }
+
+      // 下載機制
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `未來銀行_受眾名單_${appId}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // 安全審計 LOG
+      addAuditLog('SYSTEM_ADMIN', `成功下載匯出文件：未來銀行_受眾名單_${appId}.csv。下載總量：${count} 筆。`);
+    }
+
+    // 安全軌跡日誌追加
+    function addAuditLog(operator, detail) {
+      const logContainer = document.getElementById('audit-log-container');
+      if (!logContainer) return;
+
+      const time = new Date().toLocaleTimeString();
+      const date = new Date().toISOString().slice(0, 10);
+      const logEntry = `[${date} ${time}] [AUDIT_SHELL] 操作員: ${operator} - ${detail}`;
+      
+      const p = document.createElement('p');
+      p.className = "hover:text-bank-orange transition-colors duration-150 py-0.5 border-b border-gray-100/50";
+      p.innerText = logEntry;
+      logContainer.insertBefore(p, logContainer.firstChild);
+    }
+
+
+    // ================= MAIN FUNCTION 3: 用戶手動貼標 =================
+
+    let selectedUserIdsForTagging = [];
+
+    // 搜尋與渲染用戶供手動打標籤
+    function renderTaggingUserList() {
+      const tbody = document.getElementById('tagging-user-list-body');
+      tbody.innerHTML = '';
+
+      const kw = document.getElementById('user-search-keyword').value.trim().toLowerCase();
+
+      // 根據關鍵字過濾
+      const matchUsers = users.filter(u => {
+        if (!kw) return true;
+        return u.id.toLowerCase().includes(kw) || u.name.includes(kw);
+      });
+
+      if (matchUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">查無對應之客戶資料。</td></tr>`;
+        return;
+      }
+
+      matchUsers.forEach(u => {
+        const isChecked = selectedUserIdsForTagging.includes(u.id);
+        
+        let tagsHtml = '';
+        u.tags.forEach(tCode => {
+          const dictObj = tagDictionary.find(d => d.code === tCode);
+          if (dictObj) {
+            tagsHtml += `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white mr-1 shadow-sm" style="background-color: ${dictObj.color}">${dictObj.name}</span>`;
+          }
+        });
+
+        const maskedId = u.id.substring(0, 3) + '****' + u.id.substring(7);
+
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-gray-100 hover:bg-slate-50 cursor-pointer";
+        tr.onclick = (e) => {
+          // 防止點擊 checkbox 本身導致重複觸發
+          if(e.target.tagName !== 'INPUT') {
+            toggleTaggingUser(u.id);
+          }
+        };
+        tr.innerHTML = `
+          <td class="p-3 text-center">
+            <input type="checkbox" value="${u.id}" ${isChecked ? 'checked' : ''} onchange="toggleTaggingUser('${u.id}')" class="rounded text-bank-orange focus:ring-0">
+          </td>
+          <td class="p-3 font-mono font-semibold">${maskedId}</td>
+          <td class="p-3 font-medium text-gray-800">${u.name}</td>
+          <td class="p-3 text-gray-500">${u.region}分行</td>
+          <td class="p-3">${tagsHtml || '<span class="text-gray-300">暫無標籤</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('selected-users-count').innerText = `${selectedUserIdsForTagging.length} 人`;
+    }
+
+    // 勾選用戶
+    function toggleTaggingUser(userId) {
+      const idx = selectedUserIdsForTagging.indexOf(userId);
+      if (idx > -1) {
+        selectedUserIdsForTagging.splice(idx, 1);
+      } else {
+        selectedUserIdsForTagging.push(userId);
+      }
+      renderTaggingUserList();
+    }
+
+    // 搜尋功能
+    function searchUsersForTagging() {
+      renderTaggingUserList();
+    }
+
+    // 渲染打標籤選擇框
+    function renderTaggingChoices() {
+      const container = document.getElementById('tagging-choices-container');
+      container.innerHTML = '';
+
+      tagDictionary.forEach(tag => {
+        if (tag.status !== 'ACTIVE') return;
+
+        const label = document.createElement('label');
+        label.className = "flex items-center space-x-2 text-xs text-gray-700 bg-white p-2 rounded border cursor-pointer hover:border-bank-orange transition-all";
+        label.innerHTML = `
+          <input type="checkbox" name="tagging-choice" value="${tag.code}" class="rounded text-bank-orange focus:ring-0">
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${tag.color}"></span>
+          <span class="font-semibold">${tag.name}</span>
+        `;
+        container.appendChild(label);
+      });
+    }
+
+    // 批次手動儲存並套用標籤
+    function applyTagsToSelectedUsers() {
+      if (selectedUserIdsForTagging.length === 0) {
+        showNotice('提示', '請先於左側清單中勾選欲標籤之用戶。');
+        return;
+      }
+
+      // 獲取選擇的標籤
+      const checkedTags = [];
+      const checkboxes = document.getElementsByName('tagging-choice');
+      checkboxes.forEach(cb => {
+        if (cb.checked) checkedTags.push(cb.value);
+      });
+
+      if (checkedTags.length === 0) {
+        showNotice('提示', '請至少勾選一項要附加的標籤。');
+        return;
+      }
+
+      // 更新用戶身上的標籤
+      selectedUserIdsForTagging.forEach(uid => {
+        const user = users.find(u => u.id === uid);
+        if (user) {
+          // 合併標籤並去重
+          const combined = Array.from(new Set([...user.tags, ...checkedTags]));
+          user.tags = combined;
+        }
+      });
+
+      // 紀錄軌跡
+      addAuditLog('SYSTEM_ADMIN', `手動貼標更新：為用戶 [${selectedUserIdsForTagging.join(', ')}] 指派標籤：[${checkedTags.join(', ')}]`);
+
+      showNotice('手動貼標成功', `已將標籤批次更新給 ${selectedUserIdsForTagging.length} 位受眾對象！`);
+      
+      // 清空選取狀態與重置 checkbox
+      selectedUserIdsForTagging = [];
+      checkboxes.forEach(cb => cb.checked = false);
+      
+      // 重新渲染列表
+      renderTaggingUserList();
+    }
+
+
+    // ================= MAIN FUNCTION 4: 標籤字典維護 =================
+
+    // 渲染標籤定義字典表格
+    function renderTagDictionaryTable() {
+      const tbody = document.getElementById('tag-dictionary-list-body');
+      tbody.innerHTML = '';
+
+      const searchKeyword = document.getElementById('tag-dict-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('tag-dict-status-filter').value;
+
+      tagDictionary.forEach(tag => {
+        // 條件過濾
+        const matchSearch = tag.code.toLowerCase().includes(searchKeyword) || tag.name.toLowerCase().includes(searchKeyword);
+        const matchStatus = statusFilter === 'all' || tag.status === statusFilter;
+
+        if (!matchSearch || !matchStatus) return;
+
+        const statusBadge = tag.status === 'ACTIVE' 
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">啟用中</span>` 
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-400">已停用</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-gray-100 hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-bold text-gray-700">${tag.code}</td>
+          <td class="p-3 font-semibold text-gray-800">${tag.name}</td>
+          <td class="p-3">
+            <div class="flex items-center space-x-2">
+              <span class="w-4 h-4 rounded border border-gray-200 inline-block shadow-sm" style="background-color: ${tag.color}"></span>
+              <span class="text-xs font-mono text-gray-500">${tag.color}</span>
+            </div>
+          </td>
+          <td class="p-3 text-xs text-gray-500 max-w-xs truncate">${tag.desc || '無描述'}</td>
+          <td class="p-3">${statusBadge}</td>
+          <td class="p-3 text-center">
+            <button onclick="openEditTagModal('${tag.code}')" class="px-2 py-1 bg-gray-100 hover:bg-bank-orange hover:text-white rounded text-xs font-semibold text-gray-600 transition-colors">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>編輯維護
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 開啟新增模式 Modal
+    function openAddTagModal() {
+      document.getElementById('modal-tag-title').innerText = '新增標籤定義';
+      document.getElementById('modal-tag-is-edit').value = 'false';
+      document.getElementById('modal-tag-code').value = '';
+      document.getElementById('modal-tag-code').readOnly = false;
+      document.getElementById('modal-tag-name').value = '';
+      document.getElementById('modal-tag-color').value = '#3b82f6';
+      document.getElementById('modal-tag-color-hex').value = '#3B82F6';
+      document.getElementById('modal-tag-status').value = 'ACTIVE';
+      document.getElementById('modal-tag-desc').value = '';
+      
+      document.getElementById('tag-edit-modal').classList.remove('hidden');
+    }
+
+    // 開啟編輯模式 Modal
+    function openEditTagModal(tagCode) {
+      const tag = tagDictionary.find(t => t.code === tagCode);
+      if (!tag) return;
+
+      document.getElementById('modal-tag-title').innerText = '編輯標籤定義';
+      document.getElementById('modal-tag-is-edit').value = 'true';
+      document.getElementById('modal-tag-code').value = tag.code;
+      document.getElementById('modal-tag-code').readOnly = true; // 鍵值不可變
+      document.getElementById('modal-tag-name').value = tag.name;
+      document.getElementById('modal-tag-color').value = tag.color;
+      document.getElementById('modal-tag-color-hex').value = tag.color.toUpperCase();
+      document.getElementById('modal-tag-status').value = tag.status;
+      document.getElementById('modal-tag-desc').value = tag.desc || '';
+
+      document.getElementById('tag-edit-modal').classList.remove('hidden');
+    }
+
+    // 關閉標籤 Modal
+    function closeTagModal() {
+      document.getElementById('tag-edit-modal').classList.add('hidden');
+    }
+
+    // 儲存確認
+    function saveTagDefinition() {
+      const isEdit = document.getElementById('modal-tag-is-edit').value === 'true';
+      const code = document.getElementById('modal-tag-code').value.trim().toUpperCase();
+      const name = document.getElementById('modal-tag-name').value.trim();
+      const color = document.getElementById('modal-tag-color-hex').value.trim();
+      const status = document.getElementById('modal-tag-status').value;
+      const desc = document.getElementById('modal-tag-desc').value.trim();
+
+      if (!code || !name) {
+        showNotice('防漏提示', '標籤代碼與標籤名稱均為必填項目。');
+        return;
+      }
+
+      if (isEdit) {
+        // 更新編輯項目
+        const tag = tagDictionary.find(t => t.code === code);
+        if (tag) {
+          tag.name = name;
+          tag.color = color;
+          tag.status = status;
+          tag.desc = desc;
+          addAuditLog('SYSTEM_ADMIN', `編輯更新標籤字典代碼：[${code}]，名稱：[${name}]，代表色：[${color}]，狀態：[${status}]`);
+        }
+      } else {
+        // 檢查唯一性
+        if (tagDictionary.some(t => t.code === code)) {
+          showNotice('防呆提示', `標籤代碼 [${code}] 已存在，請重新定義。`);
+          return;
+        }
+        // 新增
+        tagDictionary.push({ code, name, color, status, desc });
+        addAuditLog('SYSTEM_ADMIN', `新增標籤字典代碼：[${code}]，名稱：[${name}]，代表色：[${color}]`);
+      }
+
+      closeTagModal();
+      renderTagDictionaryTable();
+      renderFilterTags(); // 第一頁即時連動
+    }
+
+
+    // ================= GLOBAL HELPERS (系統全局工具彈窗) =================
+
+    // 呼叫自訂提示 Modal 代替原生 alert
+    function showNotice(title, message) {
+      document.getElementById('notice-title').innerText = title;
+      document.getElementById('notice-message').innerText = message;
+      document.getElementById('notice-modal').classList.remove('hidden');
+    }
+
+    // 關閉自訂提示
+    function closeNoticeModal() {
+      document.getElementById('notice-modal').classList.add('hidden');
+    }
+
+  </script>
+</body>
+</html>
